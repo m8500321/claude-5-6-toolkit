@@ -1,12 +1,23 @@
 {
   "name": "claude-5-6-toolkit",
-  "version": "1.1.0",
-  "description": "Claude Opus 5.6 & Sonnet 5.6 breaking-change migrator, Claude Code 2.1.358+ statusline, PreToolUse safety-net hook, and exact micro-USD 512-token cache ROI CLI.",
+  "version": "1.2.0",
+  "description": "Claude Opus 5.6 & Sonnet 5.6 breaking-change migrator, local ~/.claude/projects JSONL cache-hit auditor, Claude Code 2.1.358+ statusline & PreToolUse safety-net hook.",
   "type": "module",
   "license": "MIT",
   "bin": {
+    "claude-5-6-toolkit": "./bin/claude-56-toolkit.mjs",
     "claude-56-toolkit": "./bin/claude-56-toolkit.mjs"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "hooks/",
+    "examples/",
+    ".claude/skills/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test tests/test_node_cli.mjs",
     "demo": "node bin/claude-56-toolkit.mjs statusline --demo"
@@ -20,6 +31,7 @@
     "claude-desktop",
     "statusline",
     "prompt-caching",
+    "ccusage",
     "hooks",
     "anthropic",
     "ai-safety"

@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { formatUsd, mapBudgetToEffort, migratePayload, renderStatusline } from "../bin/claude-56-toolkit.mjs";
+import { auditSessions, formatUsd, mapBudgetToEffort, migratePayload, renderStatusline } from "../bin/claude-56-toolkit.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -52,4 +52,14 @@ test("mapBudgetToEffort and formatUsd match exact rules", () => {
   assert.equal(mapBudgetToEffort(40000), "max");
   assert.equal(formatUsd(200_000), "$0.2000");
   assert.equal(formatUsd(3500), "$0.003500");
+});
+
+test("auditSessions parses sample JSONL with exact cache-hit and micro-USD", () => {
+  const rep = auditSessions(path.join(root, "examples", "sample-claude-session.jsonl"));
+  assert.equal(rep.exists, true);
+  assert.equal(rep.turns, 6);
+  assert.equal(rep.totals.cache_hit_pct, 66);
+  assert.equal(rep.totals.official_usd, "$0.2964");
+  assert.equal(rep.totals.payg50_usd, "$0.1482");
+  assert.equal(rep.warnings.length, 0);
 });

@@ -12,7 +12,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Interactive Web Studio](https://m8500321.github.io/claude-5-6-toolkit/) · [Claude Code Skill](.claude/skills/claude-56-migrate/SKILL.md)
 
-![Claude 5.6 Toolkit Preview](docs/preview-statusline.svg)
+![Claude 5.6 Toolkit Animated Terminal Demo](docs/demo-terminal.gif)
 
 </div>
 

@@ -10,7 +10,7 @@
 
 [English](README.md) · **简体中文** · [在线交互工作台](https://m8500321.github.io/claude-5-6-toolkit/) · [可安装 Skill](.claude/skills/claude-56-migrate/SKILL.md)
 
-![Claude 5.6 Toolkit 终端预览](docs/preview-statusline.svg)
+![Claude 5.6 Toolkit 终端实测动画演示](docs/demo-terminal.gif)
 
 </div>
 
