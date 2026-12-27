@@ -16,6 +16,7 @@ from hooks.safety_net import evaluate_tool_event
 from src.cli import build_settings_snippet, merge_settings
 from src.cost_engine import calculate_turn_cost_micro, format_usd, simulate_session_roi
 from src.migrator import map_budget_to_effort, migrate_payload, parse_semver, scan_text
+from src.session_auditor import audit_jsonl_paths
 from src.statusline import DEMO_PAYLOAD, render_statusline
 
 
@@ -173,6 +174,38 @@ class TestStatuslineAndSafetyNet(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 2)
         self.assertIn("GIT_HARD_RESET", proc.stderr)
+
+
+class TestSessionAuditor(unittest.TestCase):
+    def test_audit_sample_jsonl_exact_totals_and_cache_hit(self) -> None:
+        report = audit_jsonl_paths(ROOT / "examples" / "sample-claude-session.jsonl")
+        self.assertTrue(report["exists"])
+        self.assertEqual(report["turns"], 6)
+        self.assertIn("claude-opus-5-6", report["by_model"])
+        self.assertIn("claude-sonnet-5-6", report["by_model"])
+        self.assertGreater(report["totals"]["cache_hit_pct"], 60.0)
+        self.assertGreater(report["totals"]["official_micro_usd"], 0)
+        self.assertEqual(report["warnings"], [])
+
+    def test_audit_flags_cache_stripping_relay(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "nocache.jsonl"
+            lines = [
+                json.dumps({
+                    "requestId": f"r{i}",
+                    "timestamp": "2026-12-27T12:00:00Z",
+                    "message": {
+                        "model": "claude-opus-5-6",
+                        "usage": {"input_tokens": 20000, "output_tokens": 500, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0},
+                    },
+                })
+                for i in range(6)
+            ]
+            p.write_text("\n".join(lines), encoding="utf-8")
+            report = audit_jsonl_paths(p)
+            self.assertEqual(report["turns"], 6)
+            self.assertEqual(report["totals"]["cache_hit_pct"], 0.0)
+            self.assertTrue(any("Zero cache_read_input_tokens" in w for w in report["warnings"]))
 
 
 if __name__ == "__main__":

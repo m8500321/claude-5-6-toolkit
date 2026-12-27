@@ -21,10 +21,12 @@ from typing import Any
 try:
     from .cost_engine import format_usd, simulate_session_roi
     from .migrator import migrate_payload, run_doctor, scan_path
+    from .session_auditor import audit_jsonl_paths
     from .statusline import DEMO_PAYLOAD, render_statusline
 except ImportError:
     from cost_engine import format_usd, simulate_session_roi
     from migrator import migrate_payload, run_doctor, scan_path
+    from session_auditor import audit_jsonl_paths
     from statusline import DEMO_PAYLOAD, render_statusline
 
 
@@ -194,6 +196,33 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return 1 if report["overall"] == "fail" else 0
 
 
+def cmd_audit_sessions(args: argparse.Namespace) -> int:
+    report = audit_jsonl_paths(args.path, days=args.days)
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    if not report["exists"]:
+        print(f"[INFO] {report['warnings'][0]}")
+        print("Tip: pass a .jsonl file or directory, e.g. `python3 src/cli.py audit-sessions examples/sample-claude-session.jsonl`")
+        return 0
+    t = report["totals"]
+    print(f"=== Claude Code Local Session & Cache Audit ({report['files_scanned']} file(s), {report['turns']} turn(s)) ===")
+    print(f"  Source:             {report['root']}")
+    print(f"  Prompt Cache Hit:   {t['cache_hit_pct']}%  (cache_read={t['cache_read_tokens']:,} / prompt_total={t['prompt_total_tokens']:,})")
+    print(f"  Cache Write Share:  {t['cache_write_ratio_pct']}%  (cache_write={t['cache_write_tokens']:,})")
+    print(f"  Official API Cost:  {t['official_usd']} ({t['official_micro_usd']:,} micro-USD)")
+    print(f"  50% PAYG Reference: {t['payg50_usd']} ({t['payg50_micro_usd']:,} micro-USD)")
+    if report["by_model"]:
+        print("\n  Per-Model Breakdown:")
+        for model, m in sorted(report["by_model"].items()):
+            print(f"    - {model:<22} turns={m['turns']:<4} in={m['input']:<8,} cr={m['cache_read']:<9,} out={m['output']:<7,} official={format_usd(m['official_micro'])}")
+    if report["warnings"]:
+        print("\n  [!] Cache-Efficiency Warnings:")
+        for w in report["warnings"]:
+            print(f"    - {w}")
+    return 0
+
+
 def cmd_setup(args: argparse.Namespace) -> int:
     repo_root = Path(__file__).resolve().parent.parent
     snippet = build_settings_snippet(repo_root, theme=args.theme, strict_ci=args.strict_ci)
@@ -257,6 +286,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_doc = sub.add_parser("doctor", help="Read-only Claude 5.6 & Claude Code 2.1.354+ readiness check")
     p_doc.add_argument("--json", action="store_true")
     p_doc.set_defaults(func=cmd_doctor)
+
+    p_aud = sub.add_parser("audit-sessions", help="Audit local ~/.claude/projects/**/*.jsonl logs for exact cost & cache-hit ratio")
+    p_aud.add_argument("path", nargs="?", default=None, help="Optional .jsonl file or directory (defaults to ~/.claude/projects)")
+    p_aud.add_argument("--days", type=int, default=None, help="Only include turns from the last N days")
+    p_aud.add_argument("--json", action="store_true")
+    p_aud.set_defaults(func=cmd_audit_sessions)
 
     p_set = sub.add_parser("setup", help="Preview or apply statusLine & safety-net hook to ~/.claude/settings.json")
     p_set.add_argument("--theme", choices=["aurora", "minimal", "powerline"], default="aurora")

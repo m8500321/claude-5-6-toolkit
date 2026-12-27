@@ -71,7 +71,17 @@ python3 src/cli.py migrate examples/legacy-55-payload.json
 node bin/claude-56-toolkit.mjs migrate examples/legacy-55-payload.json
 ```
 
-### 3. 精确整数 micro-USD 模拟 512-Token 缓存与切换 Effort 罚金
+### 3. 审计本机 `~/.claude/projects/**/*.jsonl` 真实账单与缓存命中率
+
+```bash
+# 一键审计本机最近 7 天所有 Claude Code 会话（100% 离线，绝不上传日志，自动预警中转吃缓存）
+python3 src/cli.py audit-sessions --days 7
+
+# 或直接试跑内置示例日志
+python3 src/cli.py audit-sessions examples/sample-claude-session.jsonl
+```
+
+### 4. 精确整数 micro-USD 模拟 512-Token 缓存与切换 Effort 罚金
 
 ```bash
 python3 src/cli.py roi \

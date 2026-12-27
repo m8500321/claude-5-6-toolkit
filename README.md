@@ -73,7 +73,17 @@ python3 src/cli.py migrate examples/legacy-55-payload.json
 node bin/claude-56-toolkit.mjs migrate examples/legacy-55-payload.json
 ```
 
-### 3. Simulate Exact Micro-USD 512-Token Cache & Effort-Switch ROI
+### 3. Audit Your Real Local `~/.claude/projects/**/*.jsonl` Logs (Cost & Cache-Hit Check)
+
+```bash
+# Audit all local Claude Code sessions from the last 7 days (100% offline, zero upload)
+python3 src/cli.py audit-sessions --days 7
+
+# Or run on the bundled sample transcript
+python3 src/cli.py audit-sessions examples/sample-claude-session.jsonl
+```
+
+### 4. Simulate Exact Micro-USD 512-Token Cache & Effort-Switch ROI
 
 ```bash
 python3 src/cli.py roi \

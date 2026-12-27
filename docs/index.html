@@ -195,6 +195,7 @@
       <button class="tab-btn active" data-tab="migrator" role="tab" aria-selected="true" data-i18n="tabMigrator">1. 5.6 Breaking-Change Migrator</button>
       <button class="tab-btn" data-tab="roi" role="tab" aria-selected="false" data-i18n="tabRoi">2. 512-Token Cache &amp; Effort ROI</button>
       <button class="tab-btn" data-tab="statusline" role="tab" aria-selected="false" data-i18n="tabStatusline">3. Statusline &amp; Safety-Net Builder</button>
+      <button class="tab-btn" data-tab="auditor" role="tab" aria-selected="false" data-i18n="tabAuditor">4. Local .jsonl Log Auditor</button>
     </nav>
 
     <!-- TAB 1: MIGRATOR -->
@@ -363,6 +364,46 @@
       </div>
     </section>
 
+    <!-- TAB 4: LOCAL JSONL SESSION AUDITOR -->
+    <section class="panel" id="panel-auditor">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="audInputTitle">Load Local Claude Code .jsonl Log (100% Offline, Zero Upload)</h2>
+          <p class="sub" style="font-size:13px;margin-bottom:10px;" data-i18n="audHint">Select any file from <code>~/.claude/projects/</code> or paste JSONL lines below to measure real Prompt Caching hit ratio and exact micro-USD spend.</p>
+          <div class="row">
+            <input type="file" id="jsonlFile" accept=".jsonl,.log,.txt" style="flex:1 1 220px;">
+            <button class="btn" id="loadSampleJsonl" type="button" data-i18n="audLoadDemo">Load 5.6 Sample Log</button>
+          </div>
+          <textarea id="jsonlInput" spellcheck="false" style="min-height:220px;"></textarea>
+          <div class="row" style="margin-top:10px;margin-bottom:0;">
+            <button class="btn primary" id="runAuditBtn" type="button" data-i18n="audRun">Audit Cache &amp; Cost</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="audResultTitle">Session Cost &amp; Cache-Health Diagnosis</h2>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="metric">
+              <div class="k" data-i18n="audTurns">Turns Parsed</div>
+              <div class="v accent" id="audOutTurns">0</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="audHit">Real Cache-Read Hit %</div>
+              <div class="v green" id="audOutHit">0%</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="audOfficial">Official API Cost</div>
+              <div class="v amber" id="audOutOff">$0.0000</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="audPayg">50% PAYG Reference</div>
+              <div class="v green" id="audOutPayg">$0.0000</div>
+            </div>
+          </div>
+          <div id="audDiag"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- RESOURCES & ECOSYSTEM -->
     <section class="footer-grid">
       <h2 style="font-size:18px;margin:0 0 12px;" data-i18n="ecoTitle">Claude 5.6 Guides, Benchmarks &amp; Sister Open-Source Tools</h2>
@@ -401,6 +442,16 @@
         tabMigrator: "1. 5.6 Breaking-Change Migrator",
         tabRoi: "2. 512-Token Cache & Effort ROI",
         tabStatusline: "3. Statusline & Safety-Net Builder",
+        tabAuditor: "4. Local .jsonl Log Auditor",
+        audInputTitle: "Load Local Claude Code .jsonl Log (100% Offline, Zero Upload)",
+        audHint: "Pick any transcript from ~/.claude/projects/ or paste JSONL lines to audit real Prompt Caching hit % and exact micro-USD spend.",
+        audLoadDemo: "Load 5.6 Sample Log",
+        audRun: "Audit Cache & Cost",
+        audResultTitle: "Session Cost & Cache-Health Diagnosis",
+        audTurns: "Turns Parsed",
+        audHit: "Real Cache-Read Hit %",
+        audOfficial: "Official API Cost",
+        audPayg: "50% PAYG Reference",
         presets: "Load broken 5.5 preset:",
         inputPayload: "Input API Payload (JSON)",
         runMigrate: "Lint & Auto-Migrate to 5.6",
@@ -445,6 +496,16 @@
         tabMigrator: "1. 5.6 破坏性变更自动迁移",
         tabRoi: "2. 512-Token 缓存与 Effort 精算",
         tabStatusline: "3. 状态栏与安全 Hook 生成器",
+        tabAuditor: "4. 本机 .jsonl 日志与缓存审计",
+        audInputTitle: "读取本机 Claude Code .jsonl 日志（100% 浏览器离线，零上传）",
+        audHint: "选择 ~/.claude/projects/ 下的任意 .jsonl 日志文件或粘贴内容，实测真实缓存命中率与精确 micro-USD 账单。",
+        audLoadDemo: "载入 5.6 示例日志",
+        audRun: "立即审计缓存与费用",
+        audResultTitle: "真实会话账单与缓存健康度诊断",
+        audTurns: "解析轮数",
+        audHit: "真实缓存读命中率",
+        audOfficial: "官价 API 核算",
+        audPayg: "5 折按量参考",
         presets: "加载典型 5.5 报错样本：",
         inputPayload: "输入旧版 API 请求体 (JSON)",
         runMigrate: "立即扫描并自动迁移至 5.6",
@@ -829,10 +890,78 @@
     });
 
     // Init
+    const SAMPLE_JSONL = [
+      '{"requestId":"r1","message":{"model":"claude-opus-5-6","usage":{"input_tokens":1200,"output_tokens":850,"cache_creation_input_tokens":28000,"cache_read_input_tokens":0}}}',
+      '{"requestId":"r2","message":{"model":"claude-opus-5-6","usage":{"input_tokens":980,"output_tokens":1120,"cache_creation_input_tokens":0,"cache_read_input_tokens":29200}}}',
+      '{"requestId":"r3","message":{"model":"claude-opus-5-6","usage":{"input_tokens":1150,"output_tokens":940,"cache_creation_input_tokens":0,"cache_read_input_tokens":30800}}}',
+      '{"requestId":"r4","message":{"model":"claude-sonnet-5-6","usage":{"input_tokens":820,"output_tokens":640,"cache_creation_input_tokens":18000,"cache_read_input_tokens":0}}}',
+      '{"requestId":"r5","message":{"model":"claude-sonnet-5-6","usage":{"input_tokens":690,"output_tokens":720,"cache_creation_input_tokens":0,"cache_read_input_tokens":19400}}}',
+      '{"requestId":"r6","message":{"model":"claude-sonnet-5-6","usage":{"input_tokens":740,"output_tokens":580,"cache_creation_input_tokens":0,"cache_read_input_tokens":20600}}}'
+    ].join("\n");
+
+    function runJsonlAudit() {
+      const raw = (document.getElementById("jsonlInput").value || "").trim();
+      const lines = raw ? raw.split(/\r?\n/) : [];
+      const seen = new Set();
+      let turns = 0, totIn = 0, totCr = 0, totCw = 0, totOff = 0;
+      const byModel = {};
+      for (const ln of lines) {
+        const s = ln.trim();
+        if (!s.startsWith("{")) continue;
+        let obj;
+        try { obj = JSON.parse(s); } catch { continue; }
+        const msg = obj.message && typeof obj.message === "object" ? obj.message : null;
+        const u = (msg && msg.usage) || obj.usage;
+        if (!u || typeof u !== "object") continue;
+        const rid = obj.requestId || (msg && msg.id) || "";
+        if (rid) { if (seen.has(rid)) continue; seen.add(rid); }
+        const model = String((msg && msg.model) || obj.model || "claude-sonnet-5-6");
+        const r = RATES[model] || (model.includes("opus") ? RATES["claude-opus-5-6"] : RATES["claude-sonnet-5-6"]);
+        const inp = Number(u.input_tokens || 0), out = Number(u.output_tokens || 0);
+        const cr = Number(u.cache_read_input_tokens || 0), cw = Number(u.cache_creation_input_tokens || 0);
+        if (inp + out + cr + cw <= 0) continue;
+        const cost = mulDivRound(inp, r.inRate) + mulDivRound(out, r.outRate) + mulDivRound(cr, r.crRate) + mulDivRound(cw, r.cw5m);
+        turns++; totIn += inp; totCr += cr; totCw += cw; totOff += cost;
+        byModel[model] = (byModel[model] || 0) + cost;
+      }
+      const promptTot = totIn + totCr + totCw;
+      const hitPct = promptTot > 0 ? ((totCr / promptTot) * 100).toFixed(1) : "0.0";
+      document.getElementById("audOutTurns").textContent = String(turns);
+      document.getElementById("audOutHit").textContent = `${hitPct}%`;
+      document.getElementById("audOutOff").textContent = fmtUsd(totOff);
+      document.getElementById("audOutPayg").textContent = fmtUsd(Math.floor((totOff + 1) / 2));
+
+      const diag = document.getElementById("audDiag");
+      if (!turns) {
+        diag.innerHTML = `<div class="finding warning">No usage records found. Select a Claude Code <code>.jsonl</code> transcript or click Load Sample Log.</div>`;
+        return;
+      }
+      const rows = Object.entries(byModel).map(([m, c]) => `<code>${m}</code>: ${fmtUsd(c)}`).join(" &middot; ");
+      const warn = turns >= 5 && Number(hitPct) < 40
+        ? `<div class="finding">Low cache-read hit (${hitPct}%): check whether a relay is stripping <code>cache_control</code> or frequent <code>effort</code> changes are busting cache!</div>`
+        : `<div class="finding ok">Healthy Prompt Caching (${hitPct}% read hits across ${promptTot.toLocaleString()} prompt tokens). Models: ${rows}</div>`;
+      diag.innerHTML = warn;
+    }
+
+    document.getElementById("loadSampleJsonl").addEventListener("click", () => {
+      document.getElementById("jsonlInput").value = SAMPLE_JSONL;
+      runJsonlAudit();
+    });
+    document.getElementById("runAuditBtn").addEventListener("click", runJsonlAudit);
+    document.getElementById("jsonlFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("jsonlInput").value = String(reader.result || ""); runJsonlAudit(); };
+      reader.readAsText(f);
+    });
+
+    document.getElementById("jsonlInput").value = SAMPLE_JSONL;
     document.getElementById("payloadInput").value = JSON.stringify(PRESETS.thinking, null, 2);
     applyLang();
     runMigration();
     updateStatusline();
+    runJsonlAudit();
   </script>
 </body>
 </html>
