@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude 5.6 Toolkit — Opus 5.6 / Sonnet 5.6 Migrator, Cache ROI &amp; Statusline Studio</title>
+  <meta name="description" content="Free offline browser studio &amp; CLI for Claude Opus 5.6 and Sonnet 5.6: lint &amp; auto-fix HTTP 400 breaking changes, simulate 512-token 95% Prompt Caching ROI &amp; effort-switch penalties, and generate Claude Code 2.1.358+ statusLine + PreToolUse safety-net configs.">
+  <meta name="keywords" content="Claude 5.6, Claude Opus 5.6, Claude Sonnet 5.6, Claude Code statusline, Prompt Caching 512 tokens, adaptive thinking effort, PreToolUse safety hook, Anthropic API migration">
+  <link rel="canonical" href="https://m8500321.github.io/claude-5-6-toolkit/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Claude 5.6 Toolkit — Migrator, 512-Token Cache ROI &amp; Statusline Builder">
+  <meta property="og:description" content="Auto-fix Claude 5.6 HTTP 400 breaking changes, calculate exact micro-USD 95% cache-read savings, and build Claude Code 2.1.358+ statusLine &amp; PreToolUse safety hooks.">
+  <meta property="og:url" content="https://m8500321.github.io/claude-5-6-toolkit/">
+  <meta property="og:image" content="https://m8500321.github.io/claude-5-6-toolkit/preview-statusline.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Claude 5.6 Toolkit",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, macOS, Linux, Web",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://m8500321.github.io/claude-5-6-toolkit/",
+    "codeRepository": "https://github.com/m8500321/claude-5-6-toolkit",
+    "description": "Open-source migration linter, Claude Code 2.1.358+ statusline, PreToolUse safety-net hook, and exact micro-USD Prompt Caching ROI simulator for Claude Opus 5.6 and Sonnet 5.6.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does Claude Opus 5.6 or Sonnet 5.6 return HTTP 400 on legacy requests?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Claude 5.6 uses always-on adaptive thinking. Sending thinking.type=enabled with budget_tokens, thinking.type=disabled, between_tools, sampling parameters (temperature/top_p/top_k), or nullable:true in strict JSON schemas triggers HTTP 400."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the minimum token threshold and discount for Prompt Caching on Claude 5.6?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Both Claude Opus 5.6 and Sonnet 5.6 lower the minimum cacheable prefix to 512 tokens and reduce cache reads by 95% ($0.20/MTok for Opus 5.6, $0.10/MTok for Sonnet 5.6). Changing output_config.effort mid-session invalidates the cache."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-soft: #111827;
+      --card: #131c2e;
+      --card-hi: #19243b;
+      --border: #24324d;
+      --text: #e6edf7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --amber: #f59e0b;
+      --green: #34d399;
+      --red: #fb7185;
+      --purple: #a78bfa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at 18% 0%, #16233d 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; flex-direction: column; gap: 4px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.12); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .pill.amber { background: rgba(245, 158, 11, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
+    .pill.green { background: rgba(52, 211, 153, 0.12); color: var(--green); border-color: rgba(52, 211, 153, 0.3); }
+    h1 { margin: 8px 0 4px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); max-width: 720px; font-size: 15px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; transition: 0.15s;
+    }
+    .btn:hover { background: var(--card-hi); border-color: var(--accent); text-decoration: none; }
+    .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+    .btn.primary:hover { filter: brightness(1.08); }
+
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 18px;
+      background: var(--bg-soft); padding: 6px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1 1 220px; cursor: pointer; border: 1px solid transparent; background: transparent;
+      color: var(--muted); padding: 11px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; text-align: center;
+    }
+    .tab-btn.active { background: var(--card-hi); color: var(--text); border-color: rgba(56, 189, 248, 0.45); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 860px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 16px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    textarea, input, select {
+      width: 100%; background: #0a0f1a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 13px;
+    }
+    textarea { min-height: 270px; resize: vertical; line-height: 1.45; }
+    select, input[type="number"] { font-family: var(--sans); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .metric {
+      background: #0d1424; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .metric .k { font-size: 12px; color: var(--muted); }
+    .metric .v { font-size: 22px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .metric .v.green { color: var(--green); }
+    .metric .v.amber { color: var(--amber); }
+    .metric .v.red { color: var(--red); }
+    .metric .v.accent { color: var(--accent); }
+    .metric .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .finding {
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px;
+      border-left: 3px solid var(--red); background: rgba(251, 113, 133, 0.08);
+    }
+    .finding.warning { border-left-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+    .finding.ok { border-left-color: var(--green); background: rgba(52, 211, 153, 0.08); }
+    .finding code { font-family: var(--mono); font-size: 12px; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; }
+
+    .terminal-preview {
+      background: #070b13; border: 1px solid #263554; border-radius: 10px; padding: 16px 18px;
+      font-family: var(--mono); font-size: 14px; overflow-x: auto; white-space: nowrap;
+      margin: 12px 0 16px;
+    }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; font-size: 14px; color: var(--text); }
+    .check-row input { width: auto; }
+
+    .footer-grid { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); }
+    .resource-card {
+      background: #0f1728; border: 1px solid var(--border); border-radius: 10px; padding: 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .resource-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .copy-toast { font-size: 12px; color: var(--green); font-weight: 600; min-height: 18px; }
+    .slider-val { float: right; color: var(--accent); font-family: var(--mono); font-weight: 700; }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="badge-row">
+          <span class="pill">Claude Opus 5.6 &amp; Sonnet 5.6</span>
+          <span class="pill green">MIT · 100% Client-Side Offline</span>
+          <span class="pill amber">Claude Code 2.1.358+ Ready</span>
+        </div>
+        <h1 data-i18n="title">Claude 5.6 Toolkit Studio</h1>
+        <p class="sub" data-i18n="subtitle">Auto-fix Claude 5.6 HTTP 400 breaking changes, simulate 512-token 95% Prompt Caching ROI &amp; effort-switch penalties in exact micro-USD, and generate drop-in Claude Code statusLine + PreToolUse safety hooks.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="langToggle" type="button">中文 / EN</button>
+        <a class="btn" href="https://github.com/m8500321/claude-5-6-toolkit" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn primary" id="heroGuideLink" href="https://cchello.com/en/docs/claude-opus-5-6-sonnet-5-6?utm_source=github_pages&amp;utm_medium=oss&amp;utm_campaign=claude_56_toolkit&amp;utm_content=pages_hero_guide" target="_blank" rel="noopener" data-i18n="heroGuide">5.6 Benchmark &amp; 50% PAYG Guide</a>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="migrator" role="tab" aria-selected="true" data-i18n="tabMigrator">1. 5.6 Breaking-Change Migrator</button>
+      <button class="tab-btn" data-tab="roi" role="tab" aria-selected="false" data-i18n="tabRoi">2. 512-Token Cache &amp; Effort ROI</button>
+      <button class="tab-btn" data-tab="statusline" role="tab" aria-selected="false" data-i18n="tabStatusline">3. Statusline &amp; Safety-Net Builder</button>
+    </nav>
+
+    <!-- TAB 1: MIGRATOR -->
+    <section class="panel active" id="panel-migrator">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="row" style="margin-bottom: 0;">
+          <span style="font-size:13px;color:var(--muted);font-weight:600;" data-i18n="presets">Load broken 5.5 preset:</span>
+          <button class="btn" type="button" data-preset="thinking">budget_tokens + temperature (400)</button>
+          <button class="btn" type="button" data-preset="disabled">thinking.disabled + between_tools (400)</button>
+          <button class="btn" type="button" data-preset="nullable">Strict Tool nullable:true (400)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="inputPayload">Input API Payload (JSON)</h2>
+          <textarea id="payloadInput" spellcheck="false"></textarea>
+          <div class="row" style="margin-top:12px;margin-bottom:0;">
+            <button class="btn primary" id="runMigrateBtn" type="button" data-i18n="runMigrate">Lint &amp; Auto-Migrate to 5.6</button>
+            <span id="migrateStatus" class="copy-toast"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+            <h2 style="margin:0;" data-i18n="migratedOutput">Migrated Claude 5.6 Payload</h2>
+            <button class="btn" id="copyMigratedBtn" type="button" data-i18n="copyJson">Copy Fixed JSON</button>
+          </div>
+          <textarea id="payloadOutput" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <h3 data-i18n="findingsTitle">Detected Breaking Changes &amp; Fixes</h3>
+        <div id="findingsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CACHE & EFFORT ROI -->
+    <section class="panel" id="panel-roi">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="roiControls">Workload &amp; Claude 5.6 Parameters</h2>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <label for="roiModel" data-i18n="modelLabel">Model</label>
+              <select id="roiModel">
+                <option value="claude-opus-5-6">Claude Opus 5.6 ($4 / $20 · Cache Read $0.20)</option>
+                <option value="claude-sonnet-5-6">Claude Sonnet 5.6 ($2 / $10 · Cache Read $0.10)</option>
+                <option value="claude-opus-5-5">Claude Opus 5.5 Legacy ($4 / $20 · Read $0.40)</option>
+                <option value="claude-sonnet-5-5">Claude Sonnet 5.5 Legacy ($2 / $10 · Read $0.20)</option>
+              </select>
+            </div>
+            <div>
+              <label for="roiEffort" data-i18n="effortLabel">Adaptive Effort Tier</label>
+              <select id="roiEffort">
+                <option value="low">low (1.0x output — replaces thinking:disabled)</option>
+                <option value="medium" selected>medium (1.4x output — Claude Code default)</option>
+                <option value="high">high (2.1x output — multi-file planning)</option>
+                <option value="max">max (3.2x output — deep audit)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label><span data-i18n="prefixLabel">Cached Prefix (System + CLAUDE.md + Tools)</span> <span class="slider-val" id="valPrefix">24,000 tok</span></label>
+            <input id="roiPrefix" type="range" min="256" max="120000" step="256" value="24000">
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label><span data-i18n="turnsLabel">Turns per Session</span> <span class="slider-val" id="valTurns">20</span></label>
+            <input id="roiTurns" type="range" min="2" max="60" step="1" value="20">
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label><span data-i18n="switchesLabel">Mid-Session Effort Switches (Busts Cache!)</span> <span class="slider-val" id="valSwitches">2</span></label>
+            <input id="roiSwitches" type="range" min="0" max="10" step="1" value="2">
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="roiTtl" data-i18n="ttlLabel">Cache TTL</label>
+              <select id="roiTtl">
+                <option value="5m" selected>5m TTL (1.25x write)</option>
+                <option value="1h">1h TTL (2.0x write)</option>
+              </select>
+            </div>
+            <div>
+              <label for="roiSessions" data-i18n="sessionsLabel">Sessions / Month</label>
+              <input id="roiSessions" type="number" min="1" max="500" value="30">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="roiResults">Exact Integer Micro-USD Breakdown</h2>
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div class="metric">
+              <div class="k" data-i18n="mNoCache">Session without Cache</div>
+              <div class="v red" id="outNoCache">$0.0000</div>
+              <div class="hint" id="outThresholdNote">512-token threshold active</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="mCached">5.6 Steady Cache (Official)</div>
+              <div class="v green" id="outCached">$0.0000</div>
+              <div class="hint" id="outSavingsPct">Saves 0%</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="mSwitchPenalty">Effort-Switch Cache Penalty</div>
+              <div class="v amber" id="outPenalty">+$0.0000</div>
+              <div class="hint" data-i18n="mSwitchHint">Extra cache writes from toggling effort</div>
+            </div>
+            <div class="metric">
+              <div class="k" data-i18n="mPayg50">50% PAYG Monthly Reference</div>
+              <div class="v accent" id="outMonthlyPayg">$0.0000</div>
+              <div class="hint" id="outVsPlans">vs Pro $20 / Max $100 / Ultra $200</div>
+            </div>
+          </div>
+          <div class="finding ok" id="roiAdvice" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATUSLINE & SAFETY-NET BUILDER -->
+    <section class="panel" id="panel-statusline">
+      <div class="grid-2">
+        <div class="card">
+          <h2 data-i18n="slOptions">Statusline &amp; PreToolUse Safety-Net Options</h2>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <label for="slTheme" data-i18n="themeLabel">Statusline Theme</label>
+              <select id="slTheme">
+                <option value="aurora" selected>aurora (modern 256-color)</option>
+                <option value="minimal">minimal (classic ANSI)</option>
+                <option value="powerline">powerline (arrow separators)</option>
+              </select>
+            </div>
+            <div>
+              <label for="slModel" data-i18n="previewModelLabel">Preview Model</label>
+              <select id="slModel">
+                <option value="Opus 5.6" selected>Claude Opus 5.6</option>
+                <option value="Sonnet 5.6">Claude Sonnet 5.6</option>
+                <option value="Fable 5.2">Claude Fable 5.2</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="slPayg" checked> <span data-i18n="optPayg">Show side-by-side 50% PAYG cost reference (`--show-payg`)</span></label>
+          <label class="check-row"><input type="checkbox" id="slSafety" checked> <span data-i18n="optSafety">Enable deterministic PreToolUse safety-net (`rm -rf`, `git reset --hard`, `.env` guard)</span></label>
+          <label class="check-row"><input type="checkbox" id="slStrictCi"> <span data-i18n="optStrictCi">Block unconfirmed edits to `.github/workflows/` (`--strict-ci`)</span></label>
+
+          <h3 style="margin-top:16px;" data-i18n="livePreview">Live Terminal Preview</h3>
+          <div class="terminal-preview" id="slPreview"></div>
+
+          <h3 data-i18n="quickInstall">One-Line Install</h3>
+          <div class="terminal-preview" id="slInstallCmd" style="font-size:12.5px;color:#93c5fd;"></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+            <h2 style="margin:0;">~/.claude/settings.json</h2>
+            <button class="btn primary" id="copySettingsBtn" type="button" data-i18n="copySettings">Copy settings.json</button>
+          </div>
+          <textarea id="settingsOutput" readonly spellcheck="false" style="min-height: 290px;"></textarea>
+          <div id="settingsToast" class="copy-toast" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESOURCES & ECOSYSTEM -->
+    <section class="footer-grid">
+      <h2 style="font-size:18px;margin:0 0 12px;" data-i18n="ecoTitle">Claude 5.6 Guides, Benchmarks &amp; Sister Open-Source Tools</h2>
+      <div class="grid-3">
+        <div class="resource-card">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:15px;" data-i18n="res1Title">Opus 5.6 &amp; Sonnet 5.6 Deep Dive</h3>
+            <p data-i18n="res1Desc">Complete comparison of 1M context, 512-token cache threshold, adaptive effort tiers, and official-signature Desktop 20.3155.1 PAYG setup.</p>
+          </div>
+          <a id="res1Link" href="https://cchello.com/en/docs/claude-opus-5-6-sonnet-5-6?utm_source=github_pages&amp;utm_medium=oss&amp;utm_campaign=claude_56_toolkit&amp;utm_content=pages_res_56_guide" target="_blank" rel="noopener">Read 5.6 Guide &rarr;</a>
+        </div>
+        <div class="resource-card">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:15px;" data-i18n="res2Title">5.6 Refusal &amp; Sticky Classifier Recovery</h3>
+            <p data-i18n="res2Desc">How to prevent accidental safety-classifier fallbacks and recover sticky conversation refusals without losing repository context.</p>
+          </div>
+          <a id="res2Link" href="https://cchello.com/en/docs/claude-5-6-refusal-sticky-fix?utm_source=github_pages&amp;utm_medium=oss&amp;utm_campaign=claude_56_toolkit&amp;utm_content=pages_res_refusal_fix" target="_blank" rel="noopener">View Recovery Playbook &rarr;</a>
+        </div>
+        <div class="resource-card">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:15px;" data-i18n="res3Title">Open-Source Claude Toolkit Matrix</h3>
+            <p data-i18n="res3Desc">Explore our MIT sister repos: claude-cost-benchmark-2026, claude-desktop-mcp-templates, claude-desktop-cn-toolkit, and claude-cowork-cn-workflows.</p>
+          </div>
+          <a href="https://github.com/m8500321?tab=repositories" target="_blank" rel="noopener">Browse MIT Repos &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        title: "Claude 5.6 Toolkit Studio",
+        subtitle: "Auto-fix Claude 5.6 HTTP 400 breaking changes, simulate 512-token 95% Prompt Caching ROI & effort-switch penalties in exact micro-USD, and generate drop-in Claude Code statusLine + PreToolUse safety hooks.",
+        heroGuide: "5.6 Benchmark & 50% PAYG Guide",
+        tabMigrator: "1. 5.6 Breaking-Change Migrator",
+        tabRoi: "2. 512-Token Cache & Effort ROI",
+        tabStatusline: "3. Statusline & Safety-Net Builder",
+        presets: "Load broken 5.5 preset:",
+        inputPayload: "Input API Payload (JSON)",
+        runMigrate: "Lint & Auto-Migrate to 5.6",
+        migratedOutput: "Migrated Claude 5.6 Payload",
+        copyJson: "Copy Fixed JSON",
+        findingsTitle: "Detected Breaking Changes & Fixes",
+        roiControls: "Workload & Claude 5.6 Parameters",
+        modelLabel: "Model",
+        effortLabel: "Adaptive Effort Tier",
+        prefixLabel: "Cached Prefix (System + CLAUDE.md + Tools)",
+        turnsLabel: "Turns per Session",
+        switchesLabel: "Mid-Session Effort Switches (Busts Cache!)",
+        ttlLabel: "Cache TTL",
+        sessionsLabel: "Sessions / Month",
+        roiResults: "Exact Integer Micro-USD Breakdown",
+        mNoCache: "Session without Cache",
+        mCached: "5.6 Steady Cache (Official)",
+        mSwitchPenalty: "Effort-Switch Cache Penalty",
+        mSwitchHint: "Extra cache writes from toggling effort",
+        mPayg50: "50% PAYG Monthly Reference",
+        slOptions: "Statusline & PreToolUse Safety-Net Options",
+        themeLabel: "Statusline Theme",
+        previewModelLabel: "Preview Model",
+        optPayg: "Show side-by-side 50% PAYG cost reference (--show-payg)",
+        optSafety: "Enable deterministic PreToolUse safety-net (rm -rf, git reset --hard, .env guard)",
+        optStrictCi: "Block unconfirmed edits to .github/workflows/ (--strict-ci)",
+        livePreview: "Live Terminal Preview",
+        quickInstall: "One-Line Install",
+        copySettings: "Copy settings.json",
+        ecoTitle: "Claude 5.6 Guides, Benchmarks & Sister Open-Source Tools",
+        res1Title: "Opus 5.6 & Sonnet 5.6 Deep Dive",
+        res1Desc: "Complete comparison of 1M context, 512-token cache threshold, adaptive effort tiers, and official-signature Desktop 20.3155.1 PAYG setup.",
+        res2Title: "5.6 Refusal & Sticky Classifier Recovery",
+        res2Desc: "How to prevent accidental safety-classifier fallbacks and recover sticky conversation refusals without losing repository context.",
+        res3Title: "Open-Source Claude Toolkit Matrix",
+        res3Desc: "Explore our MIT sister repos: claude-cost-benchmark-2026, claude-desktop-mcp-templates, claude-desktop-cn-toolkit, and claude-cowork-cn-workflows."
+      },
+      zh: {
+        title: "Claude 5.6 开发者工具台",
+        subtitle: "一键扫描修复 Claude Opus 5.6 / Sonnet 5.6 的 HTTP 400 破坏性参数，精确整数 micro-USD 模拟 512-token 95% 缓存折扣与切换 effort 破缓存成本，并可视化生成 Claude Code 2.1.358+ 状态栏与 PreToolUse 安全护栏。",
+        heroGuide: "5.6 实测与 5 折按量指南",
+        tabMigrator: "1. 5.6 破坏性变更自动迁移",
+        tabRoi: "2. 512-Token 缓存与 Effort 精算",
+        tabStatusline: "3. 状态栏与安全 Hook 生成器",
+        presets: "加载典型 5.5 报错样本：",
+        inputPayload: "输入旧版 API 请求体 (JSON)",
+        runMigrate: "立即扫描并自动迁移至 5.6",
+        migratedOutput: "已修复的 Claude 5.6 请求体",
+        copyJson: "复制修复后 JSON",
+        findingsTitle: "检测到的 5.6 破坏性变更与修复说明",
+        roiControls: "会话工作负载与 5.6 参数配置",
+        modelLabel: "选择模型",
+        effortLabel: "自适应思考 Effort 档位",
+        prefixLabel: "可缓存前缀（System + CLAUDE.md + Tools）",
+        turnsLabel: "单会话交互轮数",
+        switchesLabel: "中途切换 Effort 次数（会破坏缓存！）",
+        ttlLabel: "缓存 TTL 类型",
+        sessionsLabel: "每月会话数",
+        roiResults: "精确整数 micro-USD 账单拆解",
+        mNoCache: "无缓存单会话成本",
+        mCached: "5.6 稳定缓存成本（官价）",
+        mSwitchPenalty: "切换 Effort 破缓存罚金",
+        mSwitchHint: "中途改 effort 触发的额外缓存写入",
+        mPayg50: "官方 5 折按量月度参考",
+        slOptions: "Claude Code 状态栏与 PreToolUse 安全护栏选项",
+        themeLabel: "状态栏视觉主题",
+        previewModelLabel: "预览模型",
+        optPayg: "并列显示 5 折按量参考价（--show-payg）",
+        optSafety: "启用确定性 PreToolUse 安全网（拦截 rm -rf / git reset --hard / .env 泄密）",
+        optStrictCi: "拦截未确认的 .github/workflows/ 修改（--strict-ci）",
+        livePreview: "终端状态栏实时预览",
+        quickInstall: "一行命令安装",
+        copySettings: "复制 settings.json",
+        ecoTitle: "Claude 5.6 深度手册、避坑实测与同系列 MIT 开源工具",
+        res1Title: "Opus 5.6 & Sonnet 5.6 全面深度指南",
+        res1Desc: "详解 1M 上下文、512-token 95% 缓存读折扣、自适应 Effort 及官方验签原版 Desktop 20.3155.1 按量 5 折方案。",
+        res2Title: "Claude 5.6 粘性误拒与安全分类器恢复手册",
+        res2Desc: "遇到 5.6 安全分类器误触发或对话粘性拒绝时，如何不丢上下文快速恢复并避免静默降级。",
+        res3Title: "MIT 开源 Claude 工具矩阵",
+        res3Desc: "同系列零依赖开源项目：claude-cost-benchmark-2026、claude-desktop-mcp-templates、claude-desktop-cn-toolkit 与 claude-cowork-cn-workflows。"
+      }
+    };
+
+    const PRESETS = {
+      thinking: {
+        model: "claude-opus-5-5",
+        max_tokens: 8192,
+        temperature: 0.3,
+        top_p: 0.9,
+        thinking: { type: "enabled", budget_tokens: 12000 },
+        messages: [{ role: "user", content: "Audit our checkout pipeline for race conditions." }]
+      },
+      disabled: {
+        model: "claude-sonnet-5-5",
+        max_tokens: 4096,
+        temperature: 0.2,
+        thinking: { type: "disabled", between_tools: false },
+        messages: [{ role: "user", content: "Format this CSV summary cleanly." }]
+      },
+      nullable: {
+        model: "claude-sonnet-5-6",
+        max_tokens: 4096,
+        tools: [{
+          name: "search_issues",
+          input_schema: {
+            type: "object",
+            properties: {
+              query: { type: "string" },
+              assignee: { type: "string", nullable: true }
+            },
+            required: ["query"]
+          }
+        }],
+        messages: [{ role: "user", content: "Find open P0 issues." }]
+      }
+    };
+
+    const RATES = {
+      "claude-opus-5-6": { inRate: 4000000, outRate: 20000000, crRate: 200000, cw5m: 5000000, cw1h: 8000000, minCache: 512 },
+      "claude-sonnet-5-6": { inRate: 2000000, outRate: 10000000, crRate: 100000, cw5m: 2500000, cw1h: 4000000, minCache: 512 },
+      "claude-opus-5-5": { inRate: 4000000, outRate: 20000000, crRate: 400000, cw5m: 5000000, cw1h: 8000000, minCache: 1024 },
+      "claude-sonnet-5-5": { inRate: 2000000, outRate: 10000000, crRate: 200000, cw5m: 2500000, cw1h: 4000000, minCache: 1024 }
+    };
+    const EFFORT_MULT = { low: [10, 10], medium: [14, 10], high: [21, 10], max: [32, 10] };
+
+    let currentLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+
+    function applyLang() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+      const dict = I18N[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      const prefix = currentLang === "zh" ? "https://cchello.com" : "https://cchello.com/en";
+      document.getElementById("heroGuideLink").href = `${prefix}/docs/claude-opus-5-6-sonnet-5-6?utm_source=github_pages&utm_medium=oss&utm_campaign=claude_56_toolkit&utm_content=pages_hero_guide`;
+      document.getElementById("res1Link").href = `${prefix}/docs/claude-opus-5-6-sonnet-5-6?utm_source=github_pages&utm_medium=oss&utm_campaign=claude_56_toolkit&utm_content=pages_res_56_guide`;
+      document.getElementById("res2Link").href = `${prefix}/docs/claude-5-6-refusal-sticky-fix?utm_source=github_pages&utm_medium=oss&utm_campaign=claude_56_toolkit&utm_content=pages_res_refusal_fix`;
+      updateRoi();
+    }
+
+    function mulDivRound(tokens, rate) {
+      if (tokens <= 0 || rate <= 0) return 0;
+      return Math.floor((tokens * rate + 500000) / 1000000);
+    }
+
+    function fmtUsd(micro) {
+      const sign = micro < 0 ? "-" : "";
+      const amt = Math.abs(micro);
+      const d = Math.floor(amt / 1000000);
+      const rem = amt % 1000000;
+      if (amt < 10000) return `${sign}$${d}.${String(rem).padStart(6, "0")}`;
+      return `${sign}$${d}.${String(Math.floor(rem / 100)).padStart(4, "0")}`;
+    }
+
+    function mapBudget(b) {
+      const n = Number(b);
+      if (!Number.isFinite(n)) return "medium";
+      if (n <= 2048) return "low";
+      if (n <= 8192) return "medium";
+      if (n <= 24576) return "high";
+      return "max";
+    }
+
+    function fixNullable(node, findings, path) {
+      if (Array.isArray(node)) return node.map((x, i) => fixNullable(x, findings, `${path}[${i}]`));
+      if (node && typeof node === "object") {
+        const out = {};
+        const isNull = node.nullable === true;
+        if (isNull) {
+          findings.push({
+            code: "STRICT_SCHEMA_NULLABLE",
+            severity: "error",
+            text: currentLang === "zh"
+              ? `${path}: 严格工具 Schema 中的 "nullable": true 在 5.6 返回 HTTP 400，已改写为 JSON Schema 联合类型 ["...", "null"]。`
+              : `${path}: "nullable": true triggers HTTP 400 in Claude 5.6 strict schemas. Rewritten to union type ["...", "null"].`
+          });
+        }
+        for (const [k, v] of Object.entries(node)) {
+          if (k === "nullable" && isNull) continue;
+          out[k] = fixNullable(v, findings, `${path}.${k}`);
+        }
+        if (isNull && out.type !== undefined) {
+          if (typeof out.type === "string" && out.type !== "null") out.type = [out.type, "null"];
+          else if (Array.isArray(out.type) && !out.type.includes("null")) out.type = [...out.type, "null"];
+        }
+        return out;
+      }
+      return node;
+    }
+
+    function runMigration() {
+      const inputEl = document.getElementById("payloadInput");
+      const outputEl = document.getElementById("payloadOutput");
+      const listEl = document.getElementById("findingsList");
+      const statusEl = document.getElementById("migrateStatus");
+      let obj;
+      try {
+        obj = JSON.parse(inputEl.value);
+      } catch (err) {
+        outputEl.value = "";
+        listEl.innerHTML = `<div class="finding"><strong>JSON Parse Error:</strong> ${err.message}</div>`;
+        statusEl.textContent = "";
+        return;
+      }
+
+      const findings = [];
+      const m = structuredClone(obj);
+
+      if (typeof m.model === "string") {
+        if (/claude[-_.]?(opus)[-_.]?(3|4|5[-_.]5)/i.test(m.model)) {
+          findings.push({ code: "OLD_MODEL_ID", severity: "warning", text: `Model ${m.model} -> claude-opus-5-6 (same price, 95% cache-read discount, 1M context).` });
+          m.model = "claude-opus-5-6";
+        } else if (/claude[-_.]?(sonnet)[-_.]?(3|4|5[-_.]5)/i.test(m.model)) {
+          findings.push({ code: "OLD_MODEL_ID", severity: "warning", text: `Model ${m.model} -> claude-sonnet-5-6 (same price, 95% cache-read discount, 1M context).` });
+          m.model = "claude-sonnet-5-6";
+        }
+      }
+
+      if (m.thinking && typeof m.thinking === "object") {
+        const t = String(m.thinking.type || "").toLowerCase();
+        if (t === "enabled") {
+          const eff = mapBudget(m.thinking.budget_tokens);
+          findings.push({ code: "LEGACY_THINKING_ENABLED", severity: "error", text: `HTTP 400 fix: thinking.enabled (budget_tokens=${m.thinking.budget_tokens}) -> thinking.adaptive + output_config.effort="${eff}".` });
+          m.thinking = { type: "adaptive" };
+          m.output_config = { effort: eff, ...(m.output_config || {}) };
+        } else if (t === "disabled") {
+          findings.push({ code: "LEGACY_THINKING_DISABLED", severity: "error", text: `HTTP 400 fix: thinking.disabled removed (thinking is always on in 5.6) -> output_config.effort="low".` });
+          delete m.thinking;
+          m.output_config = { effort: "low", ...(m.output_config || {}) };
+        }
+        if (m.thinking && "between_tools" in m.thinking) {
+          findings.push({ code: "LEGACY_BETWEEN_TOOLS", severity: "error", text: `HTTP 400 fix: removed deprecated thinking.between_tools.` });
+          delete m.thinking.between_tools;
+        }
+      }
+      if ("between_tools" in m) {
+        findings.push({ code: "LEGACY_BETWEEN_TOOLS", severity: "error", text: `HTTP 400 fix: removed top-level between_tools.` });
+        delete m.between_tools;
+      }
+
+      ["temperature", "top_p", "top_k"].forEach((k) => {
+        if (k in m && m[k] !== null && m[k] !== undefined) {
+          findings.push({ code: "SAMPLING_PARAM_CONFLICT", severity: "error", text: `HTTP 400 fix: stripped incompatible sampling parameter "${k}": ${JSON.stringify(m[k])}.` });
+          delete m[k];
+        }
+      });
+
+      ["tools", "output_config"].forEach((k) => {
+        if (k in m) m[k] = fixNullable(m[k], findings, `payload.${k}`);
+      });
+
+      outputEl.value = JSON.stringify(m, null, 2);
+      if (!findings.length) {
+        listEl.innerHTML = `<div class="finding ok"><strong>OK:</strong> Payload is already Claude 5.6 compatible (0 breaking issues).</div>`;
+      } else {
+        listEl.innerHTML = findings.map((f) => `<div class="finding ${f.severity}"><code>${f.code}</code> ${f.text}</div>`).join("");
+      }
+      statusEl.textContent = `${findings.length} item(s) processed`;
+    }
+
+    function updateRoi() {
+      const modelId = document.getElementById("roiModel").value;
+      const effort = document.getElementById("roiEffort").value;
+      const prefix = Number(document.getElementById("roiPrefix").value);
+      const turns = Number(document.getElementById("roiTurns").value);
+      const switches = Math.min(Number(document.getElementById("roiSwitches").value), Math.max(0, turns - 1));
+      const ttl = document.getElementById("roiTtl").value;
+      const sessions = Math.max(1, Number(document.getElementById("roiSessions").value) || 30);
+
+      document.getElementById("valPrefix").textContent = `${prefix.toLocaleString()} tok`;
+      document.getElementById("valTurns").textContent = String(turns);
+      document.getElementById("valSwitches").textContent = String(switches);
+
+      const r = RATES[modelId];
+      const [num, den] = EFFORT_MULT[effort];
+      const newIn = 1200;
+      const effOut = Math.floor((900 * num + den / 2) / den);
+      const cwRate = ttl === "1h" ? r.cw1h : r.cw5m;
+      const eligible = prefix >= r.minCache;
+
+      let noCache = 0, steady = 0, switched = 0;
+      for (let t = 0; t < turns; t++) {
+        const gPrefix = prefix + Math.floor((t * (newIn + effOut)) / 4);
+        const turnNoCache = mulDivRound(gPrefix + newIn, r.inRate) + mulDivRound(effOut, r.outRate);
+        noCache += turnNoCache;
+        if (!eligible) {
+          steady += turnNoCache;
+          switched += turnNoCache;
+          continue;
+        }
+        const turnSteady = t === 0
+          ? mulDivRound(newIn, r.inRate) + mulDivRound(effOut, r.outRate) + mulDivRound(gPrefix, cwRate)
+          : mulDivRound(newIn, r.inRate) + mulDivRound(effOut, r.outRate) + mulDivRound(gPrefix, r.crRate);
+        steady += turnSteady;
+
+        let isSw = false;
+        if (switches > 0 && t > 0) {
+          const step = Math.max(1, Math.floor((turns - 1) / switches));
+          if (t % step === 0 && Math.floor(t / step) <= switches) isSw = true;
+        }
+        const turnSw = (t === 0 || isSw)
+          ? mulDivRound(newIn, r.inRate) + mulDivRound(effOut, r.outRate) + mulDivRound(gPrefix, cwRate)
+          : turnSteady;
+        switched += turnSw;
+      }
+
+      const savePct = noCache > 0 ? (((noCache - steady) / noCache) * 100).toFixed(1) : "0.0";
+      const penalty = switched - steady;
+      const monthlyOfficial = steady * sessions;
+      const monthlyPayg = Math.floor((steady + 1) / 2) * sessions;
+
+      document.getElementById("outNoCache").textContent = fmtUsd(noCache);
+      document.getElementById("outCached").textContent = fmtUsd(steady);
+      document.getElementById("outSavingsPct").textContent = currentLang === "zh"
+        ? `稳定缓存直省 ${savePct}%（官价月估 ${fmtUsd(monthlyOfficial)}）`
+        : `Saves ${savePct}% (Official monthly: ${fmtUsd(monthlyOfficial)})`;
+      document.getElementById("outPenalty").textContent = `+${fmtUsd(penalty)}`;
+      document.getElementById("outMonthlyPayg").textContent = fmtUsd(monthlyPayg);
+      document.getElementById("outThresholdNote").textContent = eligible
+        ? (currentLang === "zh" ? `已达 ${r.minCache} token 缓存门槛` : `Above ${r.minCache}-token cache threshold`)
+        : (currentLang === "zh" ? `低于 ${r.minCache} token 门槛，未触发缓存！` : `Below ${r.minCache}-token threshold — uncached!`);
+
+      const planNote = monthlyPayg < 20000000
+        ? (currentLang === "zh" ? "低于 Pro $20/月，按量更划算且无 5h 限额" : "Below Pro $20/mo — PAYG wins with zero 5h lockouts")
+        : monthlyPayg < 100000000
+          ? (currentLang === "zh" ? "显著低于 Max $100/月，无封号与海外卡门槛" : "Well below Max $100/mo subscription")
+          : (currentLang === "zh" ? "低于 Ultra $200/月，建议锁定单会话 effort 保缓存" : "Compare against Ultra $200/mo; pin effort to keep 95% cache hits");
+      document.getElementById("outVsPlans").textContent = planNote;
+
+      const adv = document.getElementById("roiAdvice");
+      adv.innerHTML = currentLang === "zh"
+        ? `<strong>5.6 省钱要点：</strong>同一会话内固定 <code>output_config.effort="${effort}"</code> 可保住 95% 缓存读折扣；若中途切换 ${switches} 次 effort，单次会话多付 <strong>${fmtUsd(penalty)}</strong>。`
+        : `<strong>5.6 Cost Insight:</strong> Pinning <code>output_config.effort="${effort}"</code> keeps your 95% cache-read hits intact. Toggling effort ${switches} time(s) mid-session wastes <strong>${fmtUsd(penalty)}</strong> per session in cache rewrites.`;
+    }
+
+    function updateStatusline() {
+      const theme = document.getElementById("slTheme").value;
+      const model = document.getElementById("slModel").value;
+      const showPayg = document.getElementById("slPayg").checked;
+      const safety = document.getElementById("slSafety").checked;
+      const strictCi = document.getElementById("slStrictCi").checked;
+
+      const sep = theme === "powerline" ? " ❯ " : " │ ";
+      const costStr = showPayg ? "$0.1482 (50%: $0.0741)" : "$0.1482";
+      const colors = theme === "minimal"
+        ? { m: "#e2e8f0", e: "#94a3b8", b: "#4ade80", c: "#38bdf8", u: "#facc15", g: "#c084fc" }
+        : theme === "powerline"
+          ? { m: "#38bdf8", e: "#f472b6", b: "#4ade80", c: "#22d3ee", u: "#fde047", g: "#a78bfa" }
+          : { m: "#60a5fa", e: "#c084fc", b: "#4ade80", c: "#38bdf8", u: "#fbbf24", g: "#a78bfa" };
+
+      document.getElementById("slPreview").innerHTML =
+        `<span style="color:${colors.m};font-weight:700">${model}</span> ` +
+        `<span style="color:${colors.e}">[medium]</span>` +
+        `<span style="color:#475569">${sep}</span>` +
+        `<span style="color:${colors.b}">██░░░░░░ 28%</span>` +
+        `<span style="color:#475569">${sep}</span>` +
+        `<span style="color:${colors.c}">❄ 93% (4m18s)</span>` +
+        `<span style="color:#475569">${sep}</span>` +
+        `<span style="color:${colors.u}">${costStr}</span>` +
+        `<span style="color:#475569">${sep}</span>` +
+        `<span style="color:${colors.g}">⎇ feat/claude-56 +184/-42</span>`;
+
+      const paygFlag = showPayg ? " --show-payg" : "";
+      const strictFlag = strictCi ? " --strict-ci" : "";
+      const cfg = {
+        statusLine: {
+          type: "command",
+          command: `python3 ~/.local/share/claude-5-6-toolkit/src/statusline.py --theme ${theme}${paygFlag}`
+        }
+      };
+      if (safety) {
+        cfg.hooks = {
+          PreToolUse: [{
+            matcher: "Bash|Edit|Write|Read",
+            hooks: [{
+              type: "command",
+              command: `python3 ~/.local/share/claude-5-6-toolkit/hooks/safety_net.py${strictFlag}`
+            }]
+          }]
+        };
+      }
+      document.getElementById("settingsOutput").value = JSON.stringify(cfg, null, 2);
+      document.getElementById("slInstallCmd").textContent =
+        `curl -fsSL https://raw.githubusercontent.com/m8500321/claude-5-6-toolkit/main/install.sh | bash -s -- ${theme}`;
+    }
+
+    // Wire events
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("payloadInput").value = JSON.stringify(PRESETS[btn.dataset.preset], null, 2);
+        runMigration();
+      });
+    });
+
+    document.getElementById("runMigrateBtn").addEventListener("click", runMigration);
+    document.getElementById("copyMigratedBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("payloadOutput").value);
+      document.getElementById("migrateStatus").textContent = "Copied!";
+    });
+    document.getElementById("copySettingsBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("settingsOutput").value);
+      document.getElementById("settingsToast").textContent = "Copied settings.json!";
+    });
+
+    ["roiModel", "roiEffort", "roiPrefix", "roiTurns", "roiSwitches", "roiTtl", "roiSessions"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateRoi);
+    });
+    ["slTheme", "slModel", "slPayg", "slSafety", "slStrictCi"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateStatusline);
+    });
+    document.getElementById("langToggle").addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "zh" : "en";
+      applyLang();
+      runMigration();
+    });
+
+    // Init
+    document.getElementById("payloadInput").value = JSON.stringify(PRESETS.thinking, null, 2);
+    applyLang();
+    runMigration();
+    updateStatusline();
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Claude 5.6 Toolkit Terminal Preview: Statusline, Auto-Migrator, and Safety-Net">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b101b"/>
+      <stop offset="100%" stop-color="#131b2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="400" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="958" height="398" rx="15" fill="none" stroke="#25324d" stroke-width="2"/>
+
+  <!-- Window Header -->
+  <rect x="0" y="0" width="960" height="42" rx="16" fill="#111827"/>
+  <rect x="0" y="26" width="960" height="16" fill="#111827"/>
+  <circle cx="26" cy="21" r="6" fill="#ef4444"/>
+  <circle cx="46" cy="21" r="6" fill="#f59e0b"/>
+  <circle cx="66" cy="21" r="6" fill="#22c55e"/>
+  <text x="480" y="25" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">claude-5-6-toolkit — Claude Opus 5.6 / Sonnet 5.6 · Code 2.1.358+</text>
+
+  <!-- Section 1: 3-Theme Statusline -->
+  <text x="32" y="74" fill="#7dd3fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">1. CLAUDE CODE 5.6 STATUSLINE (1M CONTEXT · 512-TOKEN CACHE · 5M TTL)</text>
+
+  <rect x="32" y="88" width="896" height="36" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <text x="48" y="111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">
+    <tspan fill="#60a5fa" font-weight="700">Opus 5.6</tspan>
+    <tspan fill="#c084fc"> [medium]</tspan>
+    <tspan fill="#475569"> │ </tspan>
+    <tspan fill="#4ade80">██░░░░░░ 28%</tspan>
+    <tspan fill="#475569"> │ </tspan>
+    <tspan fill="#38bdf8">❄ 93% (4m18s)</tspan>
+    <tspan fill="#475569"> │ </tspan>
+    <tspan fill="#fbbf24">$0.1482</tspan>
+    <tspan fill="#475569"> │ </tspan>
+    <tspan fill="#a78bfa">⎇ feat/claude-56 +184/-42</tspan>
+  </text>
+
+  <rect x="32" y="132" width="896" height="36" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <text x="48" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">
+    <tspan fill="#38bdf8" font-weight="700">Sonnet 5.6</tspan>
+    <tspan fill="#f472b6"> [low]</tspan>
+    <tspan fill="#475569"> ❯ </tspan>
+    <tspan fill="#facc15">█████░░░ 64%</tspan>
+    <tspan fill="#475569"> ❯ </tspan>
+    <tspan fill="#22d3ee">❄ 95% (3m42s)</tspan>
+    <tspan fill="#475569"> ❯ </tspan>
+    <tspan fill="#fde047">$0.0410 (50%: $0.0205)</tspan>
+    <tspan fill="#475569"> ❯ </tspan>
+    <tspan fill="#c4b5fd">⎇ main --stack</tspan>
+  </text>
+
+  <!-- Section 2: Auto-Migrator -->
+  <text x="32" y="202" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">2. CLAUDE 5.6 BREAKING-CHANGE AUTO-MIGRATOR (FIXES HTTP 400 / 403)</text>
+  <rect x="32" y="214" width="436" height="154" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="48" y="238" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">$ claude-56-toolkit migrate legacy.json</text>
+  <text x="48" y="262" fill="#f87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">- [400] thinking.enabled + budget_tokens</text>
+  <text x="48" y="282" fill="#f87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">- [400] temperature: 0.3 / top_p: 0.9</text>
+  <text x="48" y="302" fill="#f87171" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">- [400] strict tool schema nullable: true</text>
+  <text x="48" y="328" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">+ Migrated -> thinking: adaptive + effort: high</text>
+  <text x="48" y="348" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">+ Cache Read: $0.20/MTok (95% savings)</text>
+
+  <!-- Section 3: Safety-Net Hook -->
+  <text x="492" y="202" fill="#4ade80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">3. DETERMINISTIC PRETOOLUSE SAFETY-NET HOOK</text>
+  <rect x="492" y="214" width="436" height="154" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="508" y="238" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">PreToolUse (Bash | Edit | Write | Read)</text>
+  <text x="508" y="264" fill="#fb7185" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">✗ BLOCKED [exit 2]: rm -rf / , git reset --hard</text>
+  <text x="508" y="286" fill="#fb7185" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">✗ BLOCKED [exit 2]: git push --force main</text>
+  <text x="508" y="308" fill="#fb7185" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">✗ BLOCKED [exit 2]: Read .env / id_rsa / curl key</text>
+  <text x="508" y="336" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">✓ Zero third-party deps · Python 3.10+ &amp; Node 18+</text>
+  <text x="508" y="354" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">github.com/m8500321/claude-5-6-toolkit</text>
+
+  <rect x="32" y="384" width="896" height="3" rx="1.5" fill="url(#accent)"/>
+</svg>

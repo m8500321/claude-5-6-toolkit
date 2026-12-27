@@ -1,0 +1,31 @@
+{
+  "model": "claude-opus-5-5",
+  "max_tokens": 8192,
+  "temperature": 0.3,
+  "top_p": 0.9,
+  "thinking": {
+    "type": "enabled",
+    "budget_tokens": 12000,
+    "between_tools": false
+  },
+  "tools": [
+    {
+      "name": "search_issues",
+      "description": "Search issue tracker records",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string" },
+          "assignee": { "type": "string", "nullable": true }
+        },
+        "required": ["query"]
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Audit our checkout pipeline for race conditions."
+    }
+  ]
+}
